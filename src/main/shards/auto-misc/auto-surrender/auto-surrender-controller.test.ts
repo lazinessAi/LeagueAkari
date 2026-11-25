@@ -134,7 +134,7 @@ describe('unified surrender automation with screen confirmation', () => {
     expect(harness.state.lastText).toBe(`${announcement.text}\n${selected.text}`)
     expect(harness.state.lastScanDurationMs).toBe(200)
     expect(harness.dependencies.sendSurrender).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(250)
+    await vi.advanceTimersByTimeAsync(25)
     expect(harness.ocr.scan).toHaveBeenCalledTimes(2)
   })
 
@@ -297,6 +297,19 @@ describe('unified surrender automation with screen confirmation', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(harness.state.status).toBe('paused')
     expect(harness.dependencies.sendSurrender).not.toHaveBeenCalled()
+  })
+
+  it('waits 25 ms after recognition finishes before capturing the next frame', async () => {
+    harness = createHarness()
+    const frame = deferred<SurrenderOcrResult>()
+    harness.ocr.scan.mockImplementationOnce(() => frame.promise)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(harness.ocr.scan).toHaveBeenCalledTimes(1)
+    frame.resolve({ chatText: '', panelText: '', skipped: false, durationMs: 1000 })
+    await vi.advanceTimersByTimeAsync(24)
+    expect(harness.ocr.scan).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(harness.ocr.scan).toHaveBeenCalledTimes(2)
   })
 
   it('waits for foreground and does not use background time as proof of a new vote', async () => {

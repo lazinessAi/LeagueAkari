@@ -28,6 +28,7 @@ interface SurrenderRound {
 
 const RETRY_DELAY_MS = 1500
 const REARM_ABSENCE_MS = 3000
+const SCAN_DELAY_MS = 25
 
 /** One worker and input flow coordinate initiation, voting, and screen confirmation. */
 export class AutoSurrenderController {
@@ -149,7 +150,7 @@ export class AutoSurrenderController {
         this._updateStatus()
       }
       if (this._isCurrent(generation)) {
-        this._timer = setTimeout(() => void this._scan(generation), 250)
+        this._timer = setTimeout(() => void this._scan(generation), SCAN_DELAY_MS)
       }
     } catch (error) {
       this._fail(generation, error)

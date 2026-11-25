@@ -51,8 +51,8 @@ export class SurrenderOcrExecutor {
           '-NoLogo',
           '-NoProfile',
           '-NonInteractive',
-          '-EncodedCommand',
-          Buffer.from(workerScript, 'utf16le').toString('base64')
+          '-Command',
+          '& ([ScriptBlock]::Create([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String([Console]::ReadLine()))))'
         ],
         { windowsHide: true, stdio: 'pipe' }
       )
@@ -110,6 +110,8 @@ export class SurrenderOcrExecutor {
       }
       child.once('error', exited)
       child.once('exit', exited)
+      // Send the bundled script through stdin to stay below Windows' command-line length limit.
+      child.stdin.write(Buffer.from(workerScript, 'utf16le').toString('base64') + '\n')
     })
   }
 
