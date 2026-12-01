@@ -684,10 +684,30 @@ describe('in-game-send presets', () => {
     expect(lines).toEqual(['无极剑圣：打野样本20场 无明显主玩英雄'])
   })
 
-  it('builds premade lines from selected premade groups', () => {
-    const lines = buildPremadePresetLines(createContext(), createPremadeOptions())
+  it.each([
+    {
+      name: 'a duo and a trio',
+      premadeTeamMap: { p1: 1, p2: 1, p3: 2, p4: 2, p5: 2 },
+      expected: '蓝方开黑：2黑：[无极剑圣, 盲僧] 3黑：[深海泰坦, 暴走萝莉, 光辉女郎]'
+    },
+    {
+      name: 'a full team',
+      premadeTeamMap: { p1: 1, p2: 1, p3: 1, p4: 1, p5: 1 },
+      expected: '蓝方开黑：5黑：[无极剑圣, 盲僧, 深海泰坦, 暴走萝莉, 光辉女郎]'
+    }
+  ])('builds premade lines for $name', ({ premadeTeamMap, expected }) => {
+    const mainContext = createMainContext()
+    const { state } = mainContext.ongoingGame
+    state.teams = { 'TEAM-100': ['p1', 'p2', 'p3', 'p4', 'p5'] }
+    state.championSelections = { ...state.championSelections, p5: 99 }
+    state.mergedPremadeTeamMap = premadeTeamMap
 
-    expect(lines).toEqual(['蓝方开黑：[无极剑圣, 盲僧] [深海泰坦, 暴走萝莉]'])
+    const lines = buildPremadePresetLines(
+      { target: 'friendly', mainContext },
+      createPremadeOptions()
+    )
+
+    expect(lines).toEqual([expected])
   })
 
   it('builds English premade lines with player names', async () => {
@@ -701,7 +721,7 @@ describe('in-game-send presets', () => {
     })
 
     expect(lines).toEqual([
-      'Blue premades: [RIP董事长#81406, Lee Player#002] [Naut Player#003, Jinx Player#004]'
+      'Blue premades: 2-stack: [RIP董事长#81406, Lee Player#002] 2-stack: [Naut Player#003, Jinx Player#004]'
     ])
   })
 
@@ -717,7 +737,9 @@ describe('in-game-send presets', () => {
       createPremadeOptions()
     )
 
-    expect(lines).toEqual(['蓝方开黑：[RIP董事长#81406, Lee Player#002] [深海泰坦, 暴走萝莉]'])
+    expect(lines).toEqual([
+      '蓝方开黑：2黑：[RIP董事长#81406, Lee Player#002] 2黑：[深海泰坦, 暴走萝莉]'
+    ])
   })
 
   it('reports standard teams without selected premade groups', () => {
@@ -739,6 +761,6 @@ describe('in-game-send presets', () => {
       createPremadeOptions()
     )
 
-    expect(lines).toEqual(['蓝方开黑：[无极剑圣, 盲僧]', '红方无开黑'])
+    expect(lines).toEqual(['蓝方开黑：2黑：[无极剑圣, 盲僧]', '红方无开黑'])
   })
 })

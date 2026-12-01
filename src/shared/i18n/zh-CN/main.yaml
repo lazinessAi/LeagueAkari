@@ -189,6 +189,7 @@ in-game-send-main:
       blueTeamTitle: 蓝方开黑
       redTeamTitle: 红方开黑
       teamTitle: 开黑
+      groupTitle: '{{size}}黑'
       blueTeamEmpty: 蓝方无开黑
       redTeamEmpty: 红方无开黑
       empty: 无开黑小队

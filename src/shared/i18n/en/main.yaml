@@ -189,6 +189,7 @@ in-game-send-main:
       blueTeamTitle: Blue premades
       redTeamTitle: Red premades
       teamTitle: Premades
+      groupTitle: '{{size}}-stack'
       blueTeamEmpty: No blue premades
       redTeamEmpty: No red premades
       empty: No premade groups

@@ -108,7 +108,8 @@ export function buildPremadePresetLines(
         )
       )
 
-      return `[${members}]`
+      const title = presetT('premade.groupTitle', { size: group.players.length })
+      return `${title}${presetPunctuation('lineSeparator')}[${members}]`
     })
 
     return `${premadeTeamTitle(team)}${presetPunctuation('lineSeparator')}${groupParts.join(presetPunctuation('groupSeparator'))}`
